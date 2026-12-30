@@ -1,0 +1,81 @@
+# Dependencies & Builds
+composer.phar
+bootstrap/ssr
+node_modules/
+build/
+dist/
+docs/.vitepress/cache/
+docs/.vitepress/dist/
+/public/*
+!/public/robots.txt
+public/fonts-manifest.dev.json
+public/hot
+public/storage
+storage/pail
+storybook-static/
+resources/wayfinder
+vendor/
+.tmp/*
+tmp/*
+nbproject
+
+# Project
+/bootstrap/compiled.php
+/database/database.sqlite
+/vendor
+/vendor_drm
+/modules
+
+# Secrets
+selenium.php
+sftp-config.json
+.ftpconfig
+auth.json
+.sentry-build.env
+.sentry-build.env.*
+!.sentry-build.env.example
+.build.env
+.build.env.*
+!.build.env.example
+.env
+.env.*
+!.env.example
+storage/*.key
+
+# Editors specific
+.agents/
+.claude
+.codex-staging/
+.fleet
+.idea
+.nove
+.phpunit.cache
+.phpunit.result.cache
+.phpstorm.meta.php
+.vite
+.vscode
+.zed
+
+# Platform specific
+.DS_Store
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+*.tgz
+*.tsbuildinfo
+auth.json
+Homestead.json
+Homestead.yaml
+*.log
+
+# Test output
+/.codex-*
+.phpactor.json
+.phpunit.result.cache
+coverage/
+test-results/
+playwright-report/
+
+# Project-specific rules
+.types/
