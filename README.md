@@ -1,15 +1,15 @@
 @voidx.at/vue - The Vue 3 adapter
 =================================
 
-VOIDX is a free, open-source CAPTCHA system for protecting forms against automated
-submissions. You host the widget and the verification endpoint yourself. Your server can choose
-between proof of work and interactive challenges for each form.
+VOIDX is a free, open-source CAPTCHA system for protecting forms against automated submissions. You 
+host the widget and the verification endpoint yourself. Your server can choose between proof of work 
+and interactive challenges for each form.
 
 The Vue component synchronises the token with `v-model`. The `useVOIDX` composable provides a
 headless alternative for applications that supply their own interface.
 
 - Read more at [voidx.at](https://voidx.at)
-- Check out our [demo](https://voidx.at/playground)
+- Check out our [playground](https://voidx.at/playground)
 
 ## Libraries
 
@@ -29,7 +29,7 @@ VOIDX project.
 
 ### Backend
 
-- TypeScript: [@voidx.at/server](https://github.com/VOIDXProject/voidx-server)
+- Node/Deno: [@voidx.at/server](https://github.com/VOIDXProject/voidx-server)
     - Adonis: [@voidx.at/adonis](https://github.com/VOIDXProject/voidx-adonis)
 - PHP: [voidx.at/server](https://github.com/VOIDXProject/voidx-php)
     - Laravel: [voidx.at/laravel](https://github.com/VOIDXProject/voidx-laravel)
@@ -43,79 +43,82 @@ VOIDX project.
 
 ## Requirements
 
-- **Usage** — Vue 3.5 or later in the Vue 3 series, `@voidx.at/client` 0.1.x, HTTPS or localhost and a same-origin verification endpoint.
-- **Development** — Node.js 22.12 or later and npm. Check out the client alongside this package as `../client`.
+Use a browser with Web Workers and Web Crypto over HTTPS or localhost. Serve the VOIDX
+endpoint from the same origin as your form.
+
+- **Usage** — Vue 3.5 or later in the 3.x series and `@voidx.at/client` 0.1.x as a peer dependency.
+- **Development** — Node.js 24+ and npm.
 
 ## Installation
 
-Build the client first, then the adapter. Run these commands from the adapter directory.
+Install the adapter and the VOIDX client in your Vue 3 application.
 
 ```sh
-npm --prefix ../client ci
-npm --prefix ../client run build
-npm ci
-npm run build
-```
-
-In your application, install the two local packages and the required framework peers.
-
-```sh
-npm install /path/to/voidx/_frontend/client /path/to/voidx/_frontend/vue vue
+npm install @voidx.at/client @voidx.at/vue
 ```
 
 ## Usage
 
+The adapter imports `@voidx.at/client` for you. Place the widget inside your form.
+
 ```vue
-<script setup lang="ts">
-import { ref } from 'vue';
+<script setup>
 import { VOIDX } from '@voidx.at/vue';
 import '@voidx.at/vue/style.css';
-
-const proof = ref<string | null>(null);
 </script>
 
 <template>
-    <form action="/contact" method="post">
-        <VOIDX v-model="proof" endpoint="/void/challenge" action="contact"
-            trigger="click" appearance="checkbox" />
-        <button type="submit" :disabled="!proof">Send</button>
-    </form>
+    <VOIDX endpoint="/void/challenge" action="contact" trigger="click" />
 </template>
 ```
 
-Use `@ready`, `@statechange`, `@error`, `@expired` and `@verified` for lifecycle events.
-A template ref exposes the controls described below. Assign `null` to clear an existing proof.
+Before processing the form, verify the `void` token and `void_website` honeypot on the server
+for the `contact` action.
 
-For headless use, call `useVOIDX(options)` in setup. It returns the client, reactive state,
-proof, loading and error indicators, plus `execute()` and `reset()`. Supply a `respond` callback
-for interactive tasks and include the proof in your submission.
+### Browser without a bundler
 
-### Form integration
+Copy `voidx-vue.js` and `style.css` from the package’s `dist/` directory to `/assets/`.
+The browser module includes the client. Copy `vue.esm-browser.prod.js` from `node_modules/vue/dist/` 
+to the mapped URL.
 
-The server must check the `void` token and `void_website` honeypot for the expected action.
-A ready token still requires server verification. With `trigger="manual"`, await `execute()`
-before submitting. Call `reset()` to start again or `markVerified()` after server acceptance.
+```html
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="/assets/style.css" />
+    <script type="importmap">
+        { "imports": { "vue": "/assets/vue.esm-browser.prod.js" } }
+    </script>
+</head>
+<body>
+    <div id="captcha"></div>
 
-Choose `widget`, `compact`, `checkbox`, `inline` or `invisible` for the appearance.
-Use `locale` for English or German and `theme` for automatic, light or dark mode.
+    <script type="module">
+        import { createApp, h } from 'vue';
+        import { VOIDX } from '/assets/voidx-vue.js';
 
-### Optional Rust module
-
-Serve the client's `dist/voidx.wasm` and `dist/NOTICE.md` on your origin. Enable Argon2id on
-the server and explicitly opt in on the client using the following settings.
-
-`:wasm="true" wasm-url="/assets/voidx.wasm"`
+        const options = { 
+            action: 'contact', 
+            endpoint: '/void/challenge', 
+            trigger: 'click' 
+        };
+        createApp({ render: () => h(VOIDX, options) }).mount('#captcha');
+    </script>
+</body>
+</html>
+```
 
 ## Documentation
 
-See the [VOIDX documentation](https://voidx.at/docs) for configuration and server verification.
+The client includes an optional Rust module for Argon2id via WebAssembly. See the
+[VOIDX documentation](https://voidx.at/docs) for setup, widget options and events.
 
 ## Testing
 
-Run these commands after installing the dependencies and building the client.
-The Vitest suite exercises the built adapter in a simulated browser environment.
+Run the type checks and Vitest suite from the package directory.
 
 ```sh
+npm ci
 npm run typecheck
 npm test
 ```
@@ -124,8 +127,7 @@ npm test
 
 VOIDX and all official packages are completely free to use and will never be paid software.
 
-Published under the [MIT License](./LICENSE.md).
-
+Published under the [MIT License](./LICENSE.md).  \
 Copyright © 2021 - 2026 Sam <sam@rat.md> (https://rat.md)
 
 _rat.md is an OpenSource initiative by pytesNET._

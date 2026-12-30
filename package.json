@@ -1,13 +1,48 @@
 {
     "name": "@voidx.at/vue",
-    "version": "0.1.0",
     "type": "module",
+    "version": "0.1.0",
+    "description": "The official Vue 3 integration for VOIDX, providing a reactive CAPTCHA component and composable for Vue applications.",
+    "keywords": [
+        "voidx",
+        "captcha",
+        "bot-protection",
+        "anti-spam",
+        "self-hosted",
+        "proof-of-work",
+        "typescript",
+        "vue",
+        "vue3",
+        "vue-component",
+        "composable"
+    ],
+    "homepage": "https://voidx.at",
     "license": "MIT",
+    "author": "Sam <sam@rat.md> (https://rat.md)",
+    "bugs": {
+        "url": "https://www.github.com/VOIDXProject/voidx-vue/issues",
+        "email": "info@rat.md"
+    },
+    "funding": [
+        {
+            "type": "buymeacoffee",
+            "url": "https://buymeacoff.ee/ratmd"
+        }
+    ],
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/VOIDXProject/voidx-vue.git"
+    },
+    "publishConfig": {
+        "access": "public"
+    },
     "files": [
         "dist"
     ],
     "main": "./dist/index.cjs",
     "module": "./dist/index.js",
+    "unpkg": "./dist/voidx-vue.js",
+    "jsdelivr": "./dist/voidx-vue.js",
     "types": "./dist/index.d.ts",
     "exports": {
         ".": {
@@ -17,29 +52,28 @@
         },
         "./style.css": "./dist/style.css"
     },
+    "scripts": {
+        "prepare": "npm run build",
+        "build": "vite build && vue-tsc -p tsconfig.json",
+        "typecheck": "vue-tsc -p tsconfig.json --noEmit",
+        "test": "vitest run"
+    },
+    "engines": {
+        "node": ">=24"
+    },
     "peerDependencies": {
         "@voidx.at/client": "^0.1.0",
         "vue": "^3.5.0"
     },
-    "scripts": {
-        "build": "node build.mjs && vue-tsc -p tsconfig.json",
-        "typecheck": "vue-tsc -p tsconfig.json --noEmit",
-        "test": "npm run build && vitest run"
-    },
     "devDependencies": {
-        "vite": "^8.4.6",
-        "typescript": "^6.0.2",
-        "prettier": "^3.10.3",
-        "@voidx.at/client": "file:../client",
         "@vitejs/plugin-vue": "^6.1.2",
-        "vue": "^3.5.0",
-        "vue-tsc": "^3.4.5",
+        "@voidx.at/client": "git+https://github.com/VOIDXProject/voidx-client.git",
+        "jsdom": "^28.0.0",
+        "prettier": "^3.10.3",
+        "typescript": "^6.0.2",
+        "vite": "^8.4.6",
         "vitest": "^5.1.2",
-        "jsdom": "^28.0.0"
-    },
-    "homepage": "https://voidx.at",
-    "repository": {
-        "type": "git",
-        "url": "git+https://github.com/VOIDXProject/voidx-vue.git"
+        "vue": "^3.5.0",
+        "vue-tsc": "^3.4.5"
     }
 }

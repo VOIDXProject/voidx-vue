@@ -1,19 +1,22 @@
-// @vitest-environment jsdom
 import { afterEach, expect, test, vi } from 'vitest';
 import { createApp, h, nextTick, ref } from 'vue';
-import { VOIDX, useVOIDX } from '../dist/index.js';
+import { VOIDX, useVOIDX } from '../src/index.ts';
 
 const proof = 'a'.repeat(64);
 const options = { endpoint: '/check', trigger: 'manual', name: 'verification' };
 
-/** Clear globals and the form after each example. */
+/**
+ * Clear globals and the form after each example.
+ * @returns {void}
+ */
 afterEach(() => {
     document.body.replaceChildren();
     vi.unstubAllGlobals();
 });
 
-/** Simulate a challenge and a successful server response.
- * @returns Form containing the widget.
+/**
+ * Simulate a challenge and a successful server response.
+ * @returns {HTMLFormElement} Form containing the widget.
  */
 function fixture() {
     vi.stubGlobal(
@@ -30,57 +33,60 @@ function fixture() {
     return form;
 }
 
-/** Verify v-model, event delivery and parent-driven resets. */
+/**
+ * Verify v-model, event delivery and parent-driven resets.
+ * @returns {Promise<void>}
+ */
 test('synchronises the server token with the form', async () => {
     const form = fixture();
     const refWidget = ref();
     const token = ref(null);
     const ready = vi.fn();
     const app = createApp({
-        /** Render the adapter with a two-way token binding.
-         * @returns Widget node.
-         */
         render: () =>
             h(VOIDX, {
                 ...options,
                 ref: refWidget,
                 modelValue: token.value,
                 onReady: ready,
-                /** Store the latest proof.
-                 * @param value Token or null.
-                 */
                 'onUpdate:modelValue': (value) => {
                     token.value = value;
                 },
             }),
     });
     app.mount(form);
+
     expect(await refWidget.value.execute()).toBe(proof);
+
     await nextTick();
+
     expect(token.value).toBe(proof);
     expect(ready).toHaveBeenCalledWith(proof);
     expect(new FormData(form).get('verification')).toBe(proof);
+
     token.value = null;
     await nextTick();
+
     expect(new FormData(form).get('verification')).toBe('');
     app.unmount();
     expect(form.childElementCount).toBe(0);
 });
 
-/** Mirror headless client state and release resources on disposal. */
+/**
+ * Mirror headless client state and release resources on disposal.
+ * @returns {Promise<void>}
+ */
 test('supports the composable', async () => {
     const form = fixture();
     let api;
     const app = createApp({
-        /** Set up the headless client.
-         * @returns An empty view.
-         */
         setup() {
             api = useVOIDX(options);
             return () => null;
         },
     });
     app.mount(form);
+    
     await api.execute();
     expect(api.proof.value).toBe(proof);
     api.reset();
